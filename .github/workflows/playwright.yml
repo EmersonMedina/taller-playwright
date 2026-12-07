@@ -75,7 +75,6 @@ jobs:
       # Pruebas 
       - name: Instalar y ejecutar tests de Playwright
         run: |
-          cd app/frontend
           pnpm install --save-dev @playwright/test@latest
           pnpm exec playwright install --with-deps
           pnpm exec playwright test --reporter=html
