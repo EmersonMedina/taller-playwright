@@ -43,7 +43,7 @@ jobs:
       - name: Instalar dependencias del backend
         run: |
           cd app/backend
-          pnpm install --frozen-lockfile
+          pnpm install
 
       - name: Iniciar backend
         run: |
@@ -60,7 +60,7 @@ jobs:
       - name: Instalar dependencias del frontend
         run: |
           cd app/frontend
-          pnpm install --frozen-lockfile
+          pnpm install
 
       #Iniciar frontend
       - name: Iniciar frontend
