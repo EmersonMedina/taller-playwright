@@ -53,6 +53,10 @@ jobs:
       - name: Esperar que el backend este corriendo
         run: |
           pnpm dlx wait-on tcp:6007
+      - name: Aprobar scripts de compilacion del frontend
+        run: |
+          cd app/frontend
+          pnpm approve-builds esbuild react-tsparticles tsparticles-engine
       - name: Instalar dependencias del frontend
         run: |
           cd app/frontend
