@@ -25,6 +25,11 @@ jobs:
       - name: Checkout repo actual (con el workflow)
         uses: actions/checkout@v3
 
+      - name: Configurar pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.23.0
+
       - name: Clonar repo Athena Redux Bank
         run: |
           git clone https://github.com/Atenea-Conocimientos/redux-athena-bank.git app
