@@ -37,7 +37,11 @@ setup("Create user that sends money", async ({ page, request }) => {
 
   await writeFile(
     path.resolve(currentDirectory, "..", senderUserDataFile),
-    JSON.stringify(newUser.user, null, 2),
+    JSON.stringify(
+      { ...newUser.user, password: testData.usuarioValido.password },
+      null,
+      2,
+    ),
   );
 
   await loginPage.completarYHacerClickEnLogin(testData.usuarioValido);
