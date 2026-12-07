@@ -49,14 +49,10 @@ jobs:
         run: |
           cd app/backend
           pnpm dev > backend.log 2>&1 &
-      # Se instala la herramienta wait-on globalmente
-      - name: Instalar wait-on
-        run: |
-          pnpm i -g wait-on
-      #Esperar que el backend este corriendo
+      # Esperar que el backend este corriendo
       - name: Esperar que el backend este corriendo
         run: |
-          wait-on tcp:6007
+          pnpm dlx wait-on tcp:6007
       - name: Instalar dependencias del frontend
         run: |
           cd app/frontend
@@ -70,4 +66,4 @@ jobs:
       #Esperar que el frontend este corriendo
       - name: Esperar que el frontend este corriendo
         run: |
-          wait-on http://localhost:3000
+          pnpm dlx wait-on http://localhost:3000
