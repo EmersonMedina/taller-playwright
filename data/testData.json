@@ -1,0 +1,8 @@
+{
+  "usuarioValido": {
+    "firstName": "Ana",
+    "lastName": "García",
+    "email": "ana.garcia@example.com",
+    "password": "ClaveSegura123!"
+  }
+}
