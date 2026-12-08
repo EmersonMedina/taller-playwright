@@ -19,7 +19,6 @@ export class BackendUtils {
       },
     });
 
-    const responseBody = await response.json();
-    return responseBody;
+    return response; 
   }
 }
