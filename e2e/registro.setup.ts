@@ -27,12 +27,12 @@ setup.beforeEach(async ({ page }) => {
 });
 
 setup("Create user that sends money", async ({ page, request }) => {
-  testData.usuarioValido.email = `sender${crypto.randomUUID()}@example.com`;
+  const email = `sender${crypto.randomUUID()}@example.com`;
 
   const newUser = await BackendUtils.EnviarRequestDeBackend(
     request,
     "http://localhost:6007/api/auth/signup",
-    testData.usuarioValido,
+    { ...testData.usuarioValido, email },
   );
 
   await writeFile(
@@ -44,7 +44,10 @@ setup("Create user that sends money", async ({ page, request }) => {
     ),
   );
 
-  await loginPage.completarYHacerClickEnLogin(testData.usuarioValido);
+  await loginPage.completarYHacerClickEnLogin({
+    email,
+    password: testData.usuarioValido.password,
+  });
   await dashboardPage.addAccountButton.click();
   await modalCreateAccount.seleccionarTipoDeCuenta("Débito");
   await modalCreateAccount.llenarMonto("1000");
@@ -52,6 +55,17 @@ setup("Create user that sends money", async ({ page, request }) => {
   await expect(page.getByText("¡Cuenta creada exitosamente!")).toBeVisible();
   await page.context().storageState({ path: senderUserAuthFile });
 });
+
+setup.describe.configure({ mode: "serial" });
+
+setup("Create user that receives money", async ({ page, request }) => {
+  await BackendUtils.EnviarRequestDeBackend(
+    request,
+    "http://localhost:6007/api/auth/signup",
+    testData.usuarioValido,
+  );
+});
+
 
 setup("Login with user that receives money", async ({ page, request }) => {
   await loginPage.completarYHacerClickEnLogin(testData.usuarioValido);
