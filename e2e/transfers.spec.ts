@@ -24,14 +24,6 @@ const senderUserData: { email: string; password: string } = JSON.parse(
   await readFile(senderUserDataFilePath, "utf8"),
 );
 
-// const receiverUserDataFilePath = fileURLToPath(
-//   new URL("../playwright/.data/receiverUser.data.json", import.meta.url),
-// );
-
-// const receiverUserData: { email: string; password: string } = JSON.parse(
-//   await readFile(receiverUserDataFilePath, "utf8"),
-// );
-
 const senderUserTest = test.extend({
   storageState: senderUserAuthFile,
 });
@@ -64,13 +56,6 @@ receiverUserTest("TC-2 Verify received transfer", async ({ page }) => {
 receiverUserTest(
   "TC-3 Verify received transfer sent by API",
   async ({ page, request }) => {
-    //* Get data from saved files
-    const senderUserDataFilePath = fileURLToPath(
-      new URL("../playwright/.data/senderUser.data.json", import.meta.url),
-    );
-    const senderUserData = JSON.parse(
-      await readFile(senderUserDataFilePath, "utf8"),
-    );
     const senderUserEmail = senderUserData.email;
     await expect(
       senderUserEmail,
