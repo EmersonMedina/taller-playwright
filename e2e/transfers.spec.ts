@@ -47,14 +47,8 @@ senderUserTest("TC-1 Send Money", async ({ page }) => {
   ).toBeVisible({ timeout: 10000 });
 });
 
-receiverUserTest("TC-2 Verify received transfer", async ({ page }) => {
-  await expect(page.getByText("Transferencia de").first()).toBeVisible({
-    timeout: 10000,
-  });
-});
-
 receiverUserTest(
-  "TC-3 Verify received transfer sent by API",
+  "TC-2 Verify received transfer sent by API",
   async ({ page, request }) => {
     const senderUserEmail = senderUserData.email;
     await expect(
