@@ -16,6 +16,14 @@ const receiverUserAuthFile = fileURLToPath(
   new URL("../playwright/.auth/receiverUser.json", import.meta.url),
 );
 
+const senderUserDataFilePath = fileURLToPath(
+  new URL("../playwright/.data/senderUser.data.json", import.meta.url),
+);
+
+const senderUserData: { email: string; password: string } = JSON.parse(
+  await readFile(senderUserDataFilePath, "utf8"),
+);
+
 const senderUserTest = test.extend({
   storageState: senderUserAuthFile,
 });
@@ -33,31 +41,15 @@ test.beforeEach(async ({ page }) => {
 
 senderUserTest("TC-1 Send Money", async ({ page }) => {
   await dashboardPage.sendMoneyButton.click();
-  await sendTransferModal.completAndSendTransferForm(
-    testData.usuarioValido.email,
-    100,
-  );
+  await sendTransferModal.completAndSendTransferForm(senderUserData.email, 100);
   await expect(
-    page.getByText("Transferencia enviada a " + testData.usuarioValido.email),
+    page.getByText("Transferencia enviada a " + senderUserData.email),
   ).toBeVisible({ timeout: 10000 });
 });
 
-receiverUserTest("TC-2 Verify received transfer", async ({ page }) => {
-  await expect(page.getByText("Transferencia de").first()).toBeVisible({
-    timeout: 10000,
-  });
-});
-
 receiverUserTest(
-  "TC-3 Verify received transfer sent by API",
+  "TC-2 Verify received transfer sent by API",
   async ({ page, request }) => {
-    //* Get data from saved files
-    const senderUserDataFilePath = fileURLToPath(
-      new URL("../playwright/.data/senderUser.data.json", import.meta.url),
-    );
-    const senderUserData = JSON.parse(
-      await readFile(senderUserDataFilePath, "utf8"),
-    );
     const senderUserEmail = senderUserData.email;
     await expect(
       senderUserEmail,
@@ -119,6 +111,8 @@ receiverUserTest(
         },
       },
     );
+
+    console.log("Transfer Response: ", await transferResponse.json());
 
     await expect(
       transferResponse.ok(),

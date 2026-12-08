@@ -27,20 +27,38 @@ setup.beforeEach(async ({ page }) => {
 });
 
 setup("Create user that sends money", async ({ page, request }) => {
-  testData.usuarioValido.email = `sender${crypto.randomUUID()}@example.com`;
+  const email = `sender${crypto.randomUUID()}@example.com`;
 
-  const newUser = await BackendUtils.EnviarRequestDeBackend(
+  const newUserResponse = await BackendUtils.EnviarRequestDeBackend(
     request,
     "http://localhost:6007/api/auth/signup",
-    testData.usuarioValido,
+    { ...testData.usuarioValido, email },
   );
+
+  if (newUserResponse.status() !== 201) {
+    throw new Error(
+      `Failed to create user via API. Status: ${newUserResponse.status()}`,
+    );
+  }
+
+  const newUserResponseBody = await newUserResponse.json();
 
   await writeFile(
     path.resolve(currentDirectory, "..", senderUserDataFile),
-    JSON.stringify(newUser.user, null, 2),
+    JSON.stringify(
+      {
+        ...newUserResponseBody.user,
+        password: testData.usuarioValido.password,
+      },
+      null,
+      2,
+    ),
   );
 
-  await loginPage.completarYHacerClickEnLogin(testData.usuarioValido);
+  await loginPage.completarYHacerClickEnLogin({
+    email,
+    password: testData.usuarioValido.password,
+  });
   await dashboardPage.addAccountButton.click();
   await modalCreateAccount.seleccionarTipoDeCuenta("Débito");
   await modalCreateAccount.llenarMonto("1000");
@@ -48,6 +66,26 @@ setup("Create user that sends money", async ({ page, request }) => {
   await expect(page.getByText("¡Cuenta creada exitosamente!")).toBeVisible();
   await page.context().storageState({ path: senderUserAuthFile });
 });
+
+setup.describe.configure({ mode: "serial" });
+
+setup("Create user that receives money", async ({ page, request }) => {
+  const newUserResponse = await BackendUtils.EnviarRequestDeBackend(
+    request,
+    "http://localhost:6007/api/auth/signup",
+    testData.usuarioValido,
+  );
+
+  if (newUserResponse.status() === 201) {
+    await loginPage.completarYHacerClickEnLogin(testData.usuarioValido);
+    await dashboardPage.addAccountButton.click();
+    await modalCreateAccount.seleccionarTipoDeCuenta("Débito");
+    await modalCreateAccount.llenarMonto("1000");
+    await modalCreateAccount.createAccountButton.click();
+    await expect(page.getByText("¡Cuenta creada exitosamente!")).toBeVisible();
+  }
+});
+
 
 setup("Login with user that receives money", async ({ page, request }) => {
   await loginPage.completarYHacerClickEnLogin(testData.usuarioValido);
