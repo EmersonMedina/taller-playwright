@@ -118,6 +118,8 @@ receiverUserTest(
       },
     );
 
+    console.log("Transfer Response: ", await transferResponse.json());
+
     await expect(
       transferResponse.ok(),
       "Failed to create transfer via API. Please check the API response.",
