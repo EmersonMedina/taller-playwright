@@ -16,6 +16,22 @@ const receiverUserAuthFile = fileURLToPath(
   new URL("../playwright/.auth/receiverUser.json", import.meta.url),
 );
 
+const senderUserDataFilePath = fileURLToPath(
+  new URL("../playwright/.data/senderUser.data.json", import.meta.url),
+);
+
+const senderUserData: { email: string; password: string } = JSON.parse(
+  await readFile(senderUserDataFilePath, "utf8"),
+);
+
+// const receiverUserDataFilePath = fileURLToPath(
+//   new URL("../playwright/.data/receiverUser.data.json", import.meta.url),
+// );
+
+// const receiverUserData: { email: string; password: string } = JSON.parse(
+//   await readFile(receiverUserDataFilePath, "utf8"),
+// );
+
 const senderUserTest = test.extend({
   storageState: senderUserAuthFile,
 });
@@ -33,12 +49,9 @@ test.beforeEach(async ({ page }) => {
 
 senderUserTest("TC-1 Send Money", async ({ page }) => {
   await dashboardPage.sendMoneyButton.click();
-  await sendTransferModal.completAndSendTransferForm(
-    testData.usuarioValido.email,
-    100,
-  );
+  await sendTransferModal.completAndSendTransferForm(senderUserData.email, 100);
   await expect(
-    page.getByText("Transferencia enviada a " + testData.usuarioValido.email),
+    page.getByText("Transferencia enviada a " + senderUserData.email),
   ).toBeVisible({ timeout: 10000 });
 });
 
