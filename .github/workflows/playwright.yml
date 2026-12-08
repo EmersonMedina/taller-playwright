@@ -87,12 +87,12 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report
-          path: ./playwright-report
+          path: ./playwright-report      
       
       - name: Deployar reportes a Github Pages
-        if: always() && github.event_name == 'push'
+        if: always()
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GH_PAGES_PAT }}
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -108,11 +108,21 @@ jobs:
 
           mkdir -p "report-${GITHUB_RUN_NUMBER}"
 
-          cp -r "$GITHUB_WORKSPACE/playwright-report/." "./report-${GITHUB_RUN_NUMBER}/"
+          cp -r "$GITHUB_WORKSPACE/playwright-report/." \
+            "./report-${GITHUB_RUN_NUMBER}/"
 
-          git add .
+          # Evitar que GitHub Pages procese el reporte con Jekyll
+          touch .nojekyll
 
-          git commit -m "Deploy Playwright report for run #${GITHUB_RUN_NUMBER}"
+          # Validar que exista el archivo principal
+          if [ ! -f "report-${GITHUB_RUN_NUMBER}/index.html" ]; then
+            echo "ERROR: No se encontró index.html"
+            exit 1
+          fi
+
+          git add -A
+
+          git commit -m "Deploy Playwright report #${GITHUB_RUN_NUMBER}"
 
           git push origin gh-pages
 
